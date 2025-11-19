@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════════
+# DEPENDENCIAS - Billetera Digital
+# ═══════════════════════════════════════════════════════════════
+
+# Base de datos
+mysql-connector-python>=8.0.0
+
+# Variables de entorno
+python-dotenv>=1.0.0
+
+# FastAPI y servidor
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# Validación y modelos
+pydantic==2.12.4
+
+# ═══════════════════════════════════════════════════════════════
+# INSTALACIÓN
+# ═══════════════════════════════════════════════════════════════
+#
+# Para instalar todas las dependencias:
+#   pip install -r requirements.txt

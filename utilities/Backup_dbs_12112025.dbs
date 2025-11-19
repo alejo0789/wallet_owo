@@ -1,0 +1,2878 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project name="MySql" database="MySql" id="29712e5f-bd03-48c3-8caa-4f2e8a405eec" >
+	<schema name="wallet_digital" options="wallet_digital" >
+		<table name="account_balances" spec="" >
+			<comment><![CDATA[Balances de cuentas]]></comment>
+			<column name="id" type="BIGINT" length="20" mandatory="y" >
+				<identity><![CDATA[AUTO_INCREMENT]]></identity>
+			</column>
+			<column name="account_id" type="BIGINT" length="20" mandatory="y" />
+			<column name="available_balance" type="DECIMAL" length="19" decimal="13" >
+				<defo><![CDATA[0.0000000000000]]></defo>
+				<comment><![CDATA[Balance disponible con precisión de 13 decimales]]></comment>
+			</column>
+			<column name="currency_code" type="CHAR" length="3" mandatory="y" >
+				<defo><![CDATA['COP']]></defo>
+			</column>
+			<column name="last_transaction_at" type="TIMESTAMP" mandatory="y" >
+				<defo><![CDATA[current_timestamp()]]></defo>
+				<column_options><![CDATA[ON UPDATE current_timestamp()]]></column_options>
+			</column>
+			<column name="version" type="BIGINT" length="20" >
+				<defo><![CDATA[0]]></defo>
+				<comment><![CDATA[Para optimistic locking]]></comment>
+			</column>
+			<column name="created_at" type="TIMESTAMP" mandatory="y" >
+				<defo><![CDATA[current_timestamp()]]></defo>
+			</column>
+			<column name="updated_at" type="TIMESTAMP" mandatory="y" >
+				<defo><![CDATA[current_timestamp()]]></defo>
+				<column_options><![CDATA[ON UPDATE current_timestamp()]]></column_options>
+			</column>
+			<index name="pk_account_balances" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="account_id" unique="UNIQUE_KEY" >
+				<column name="account_id" />
+			</index>
+			<index name="idx_balance" unique="NORMAL" >
+				<column name="available_balance" />
+			</index>
+			<index name="idx_version" unique="NORMAL" >
+				<column name="version" />
+			</index>
+			<index name="account_id" unique="UNIQUE_KEY" >
+				<column name="account_id" />
+			</index>
+			<index name="idx_balance" unique="NORMAL" >
+				<column name="available_balance" />
+			</index>
+			<index name="idx_version" unique="NORMAL" >
+				<column name="version" />
+			</index>
+			<fk name="account_balances_ibfk_1" to_schema="wallet_digital" to_table="accounts" >
+				<fk_column name="account_id" pk="id" />
+			</fk>
+			<fk name="account_balances_ibfk_1" to_schema="wallet_digital" to_table="accounts" options="ON DELETE NO ACTION ON UPDATE NO ACTION" >
+				<fk_column name="account_id" pk="id" />
+			</fk>
+			<options><![CDATA[ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci]]></options>
+		</table>
+		<table name="accounts" spec="" >
+			<comment><![CDATA[Cuentas de billetera]]></comment>
+			<column name="id" type="BIGINT" length="20" mandatory="y" >
+				<identity><![CDATA[AUTO_INCREMENT]]></identity>
+			</column>
+			<column name="user_id" type="VARCHAR" length="255" mandatory="y" >
+				<comment><![CDATA[ID del usuario del sistema padre]]></comment>
+			</column>
+			<column name="account_number" type="VARCHAR" length="50" mandatory="y" />
+			<column name="currency_code" type="CHAR" length="3" mandatory="y" >
+				<defo><![CDATA['COP']]></defo>
+			</column>
+			<column name="status" type="VARCHAR" length="20" mandatory="y" >
+				<defo><![CDATA['active']]></defo>
+			</column>
+			<column name="created_at" type="TIMESTAMP" mandatory="y" >
+				<defo><![CDATA[current_timestamp()]]></defo>
+			</column>
+			<column name="updated_at" type="TIMESTAMP" mandatory="y" >
+				<defo><![CDATA[current_timestamp()]]></defo>
+				<column_options><![CDATA[ON UPDATE current_timestamp()]]></column_options>
+			</column>
+			<index name="pk_accounts" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="idx_user_id" unique="UNIQUE_KEY" >
+				<column name="user_id" />
+			</index>
+			<index name="idx_account_number" unique="NORMAL" >
+				<column name="account_number" />
+			</index>
+			<index name="idx_status" unique="NORMAL" >
+				<column name="status" />
+			</index>
+			<index name="idx_user_id" unique="UNIQUE_KEY" >
+				<column name="user_id" />
+			</index>
+			<index name="idx_account_number" unique="NORMAL" >
+				<column name="account_number" />
+			</index>
+			<index name="idx_status" unique="NORMAL" >
+				<column name="status" />
+			</index>
+			<options><![CDATA[ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci]]></options>
+		</table>
+		<table name="audit_log" spec="" >
+			<column name="id" type="BIGINT" length="20" mandatory="y" >
+				<identity><![CDATA[AUTO_INCREMENT]]></identity>
+			</column>
+			<column name="audit_uuid" type="CHAR" length="36" mandatory="y" />
+			<column name="table_name" type="VARCHAR" length="64" mandatory="y" />
+			<column name="operation" type="VARCHAR" length="10" mandatory="y" />
+			<column name="record_id" type="BIGINT" length="20" mandatory="y" />
+			<column name="created_at" type="TIMESTAMP" length="6" mandatory="y" >
+				<defo><![CDATA[current_timestamp(6)]]></defo>
+			</column>
+			<column name="user_id" type="VARCHAR" length="255" >
+				<comment><![CDATA[ID del usuario (puede ser NULL para operaciones del sistema)]]></comment>
+			</column>
+			<column name="user_ip" type="VARCHAR" length="45" />
+			<column name="session_id" type="VARCHAR" length="100" />
+			<column name="old_values" type="TEXT" />
+			<column name="new_values" type="TEXT" />
+			<column name="changed_fields" type="TEXT" />
+			<column name="transaction_id" type="BIGINT" length="20" />
+			<column name="description" type="TEXT" />
+			<column name="metadata" type="TEXT" />
+			<index name="pk_audit_log" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="idx_table_operation" unique="NORMAL" >
+				<column name="table_name" />
+				<column name="operation" />
+			</index>
+			<index name="idx_record_id" unique="NORMAL" >
+				<column name="table_name" />
+				<column name="record_id" />
+			</index>
+			<index name="idx_created_at" unique="NORMAL" >
+				<column name="created_at" />
+			</index>
+			<index name="idx_user_id" unique="NORMAL" >
+				<column name="user_id" />
+			</index>
+			<index name="idx_transaction_id" unique="NORMAL" >
+				<column name="transaction_id" />
+			</index>
+			<index name="idx_audit_uuid" unique="NORMAL" >
+				<column name="audit_uuid" />
+			</index>
+			<index name="idx_table_operation" unique="NORMAL" >
+				<column name="table_name" />
+				<column name="operation" />
+			</index>
+			<index name="idx_record_id" unique="NORMAL" >
+				<column name="table_name" />
+				<column name="record_id" />
+			</index>
+			<index name="idx_created_at" unique="NORMAL" >
+				<column name="created_at" />
+			</index>
+			<index name="idx_user_id" unique="NORMAL" >
+				<column name="user_id" />
+			</index>
+			<index name="idx_transaction_id" unique="NORMAL" >
+				<column name="transaction_id" />
+			</index>
+			<index name="idx_audit_uuid" unique="NORMAL" >
+				<column name="audit_uuid" />
+			</index>
+			<options><![CDATA[ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci]]></options>
+		</table>
+		<table name="transactions" spec="" >
+			<comment><![CDATA[Transacciones con estructura DEBIT/CREDIT]]></comment>
+			<column name="id" type="BIGINT" length="20" mandatory="y" >
+				<identity><![CDATA[AUTO_INCREMENT]]></identity>
+			</column>
+			<column name="transaction_uuid" type="CHAR" length="36" mandatory="y" />
+			<column name="transaction_type" type="VARCHAR" length="50" mandatory="y" >
+				<comment><![CDATA[deposito, retiro, transferencia_out, transferencia_in]]></comment>
+			</column>
+			<column name="status" type="VARCHAR" length="20" mandatory="y" >
+				<defo><![CDATA['pending']]></defo>
+				<comment><![CDATA[completed, pending, failed]]></comment>
+			</column>
+			<column name="debit" type="DECIMAL" length="19" decimal="13" mandatory="y" >
+				<defo><![CDATA[0.0000000000000]]></defo>
+				<comment><![CDATA[Débito con precisión de 13 decimales]]></comment>
+			</column>
+			<column name="credit" type="DECIMAL" length="19" decimal="13" mandatory="y" >
+				<defo><![CDATA[0.0000000000000]]></defo>
+				<comment><![CDATA[Crédito con precisión de 13 decimales]]></comment>
+			</column>
+			<column name="account_id" type="BIGINT" length="20" mandatory="y" >
+				<comment><![CDATA[Cuenta involucrada en esta transacci├│n]]></comment>
+			</column>
+			<column name="related_transaction_id" type="BIGINT" length="20" >
+				<comment><![CDATA[Para transferencias: ID de la transacci├│n relacionada]]></comment>
+			</column>
+			<column name="currency_code" type="CHAR" length="3" mandatory="y" >
+				<defo><![CDATA['COP']]></defo>
+			</column>
+			<column name="description" type="VARCHAR" length="500" />
+			<column name="idempotency_key" type="VARCHAR" length="255" >
+				<comment><![CDATA[Para prevenir duplicados]]></comment>
+			</column>
+			<column name="created_by" type="VARCHAR" length="100" />
+			<column name="created_at" type="TIMESTAMP" mandatory="y" >
+				<defo><![CDATA[current_timestamp()]]></defo>
+			</column>
+			<column name="updated_at" type="TIMESTAMP" mandatory="y" >
+				<defo><![CDATA[current_timestamp()]]></defo>
+				<column_options><![CDATA[ON UPDATE current_timestamp()]]></column_options>
+			</column>
+			<index name="pk_transactions" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="transaction_uuid" unique="UNIQUE_KEY" >
+				<column name="transaction_uuid" />
+			</index>
+			<index name="idx_account" unique="NORMAL" >
+				<column name="account_id" />
+			</index>
+			<index name="idx_type" unique="NORMAL" >
+				<column name="transaction_type" />
+			</index>
+			<index name="idx_type_account" unique="NORMAL" >
+				<column name="transaction_type" />
+				<column name="account_id" />
+			</index>
+			<index name="idx_status" unique="NORMAL" >
+				<column name="status" />
+			</index>
+			<index name="idx_related" unique="NORMAL" >
+				<column name="related_transaction_id" />
+			</index>
+			<index name="idx_created" unique="NORMAL" >
+				<column name="created_at" />
+			</index>
+			<index name="idx_idempotency" unique="NORMAL" >
+				<column name="idempotency_key" />
+			</index>
+			<index name="idx_debit_credit" unique="NORMAL" >
+				<column name="debit" />
+				<column name="credit" />
+			</index>
+			<index name="transaction_uuid" unique="UNIQUE_KEY" >
+				<column name="transaction_uuid" />
+			</index>
+			<index name="idx_account" unique="NORMAL" >
+				<column name="account_id" />
+			</index>
+			<index name="idx_type" unique="NORMAL" >
+				<column name="transaction_type" />
+			</index>
+			<index name="idx_type_account" unique="NORMAL" >
+				<column name="transaction_type" />
+				<column name="account_id" />
+			</index>
+			<index name="idx_status" unique="NORMAL" >
+				<column name="status" />
+			</index>
+			<index name="idx_related" unique="NORMAL" >
+				<column name="related_transaction_id" />
+			</index>
+			<index name="idx_created" unique="NORMAL" >
+				<column name="created_at" />
+			</index>
+			<index name="idx_idempotency" unique="NORMAL" >
+				<column name="idempotency_key" />
+			</index>
+			<index name="idx_debit_credit" unique="NORMAL" >
+				<column name="debit" />
+				<column name="credit" />
+			</index>
+			<constraint name="chk_debit_or_credit" type="CHECK" options="" >
+				<string><![CDATA[`debit` > 0 and `credit` = 0 or `debit` = 0 and `credit` > 0]]></string>
+			</constraint>
+			<constraint name="chk_debit_or_credit" type="CHECK" options="" >
+				<string><![CDATA[`debit` > 0 and `credit` = 0 or `debit` = 0 and `credit` > 0]]></string>
+			</constraint>
+			<fk name="transactions_ibfk_1" to_schema="wallet_digital" to_table="accounts" >
+				<fk_column name="account_id" pk="id" />
+			</fk>
+			<fk name="transactions_ibfk_2" to_schema="wallet_digital" to_table="transactions" >
+				<fk_column name="related_transaction_id" pk="id" />
+			</fk>
+			<fk name="transactions_ibfk_1" to_schema="wallet_digital" to_table="accounts" options="ON DELETE NO ACTION ON UPDATE NO ACTION" >
+				<fk_column name="account_id" pk="id" />
+			</fk>
+			<fk name="transactions_ibfk_2" to_schema="wallet_digital" to_table="transactions" options="ON DELETE NO ACTION ON UPDATE NO ACTION" >
+				<fk_column name="related_transaction_id" pk="id" />
+			</fk>
+			<options><![CDATA[ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci]]></options>
+		</table>
+		<view name="v_accounts_summary" >
+			<view_script><![CDATA[CREATE VIEW ${nameWithSchemaName} AS select `a`.`id` AS `account_id`,`a`.`user_id` AS `user_id`,`a`.`account_number` AS `account_number`,`a`.`status` AS `status`,`ab`.`available_balance` AS `available_balance`,`ab`.`currency_code` AS `currency_code`,`ab`.`last_transaction_at` AS `last_transaction_at`,`a`.`created_at` AS `account_created_at` from (`wallet_digital`.`accounts` `a` left join `wallet_digital`.`account_balances` `ab` on(`a`.`id` = `ab`.`account_id`))]]></view_script>
+			<column name="account_id" type="BIGINT" />
+			<column name="user_id" type="VARCHAR" >
+				<comment><![CDATA[ID del usuario del sistema padre]]></comment>
+			</column>
+			<column name="account_number" type="VARCHAR" />
+			<column name="status" type="VARCHAR" />
+			<column name="available_balance" type="DECIMAL" />
+			<column name="currency_code" type="CHAR" />
+			<column name="last_transaction_at" type="TIMESTAMP" />
+			<column name="account_created_at" type="TIMESTAMP" />
+		</view>
+		<view name="v_auditoria_balances" >
+			<view_script><![CDATA[CREATE VIEW ${nameWithSchemaName} AS select `al`.`id` AS `id`,`al`.`created_at` AS `created_at`,`al`.`record_id` AS `account_id`,`a`.`account_number` AS `account_number`,`al`.`old_values` AS `balance_anterior`,`al`.`new_values` AS `balance_nuevo`,`al`.`transaction_id` AS `transaction_id`,`al`.`description` AS `description` from (`wallet_digital`.`audit_log` `al` left join `wallet_digital`.`accounts` `a` on(`al`.`record_id` = `a`.`id`)) where `al`.`table_name` = 'account_balances' and `al`.`operation` = 'UPDATE' order by `al`.`created_at` desc]]></view_script>
+			<column name="id" type="BIGINT" />
+			<column name="created_at" type="TIMESTAMP" />
+			<column name="account_id" type="BIGINT" />
+			<column name="account_number" type="VARCHAR" />
+			<column name="balance_anterior" type="TEXT" />
+			<column name="balance_nuevo" type="TEXT" />
+			<column name="transaction_id" type="BIGINT" />
+			<column name="description" type="TEXT" />
+		</view>
+		<view name="v_system_balance" >
+			<view_script><![CDATA[CREATE VIEW ${nameWithSchemaName} AS select count(distinct `ab`.`account_id`) AS `total_accounts`,sum(`ab`.`available_balance`) AS `total_balance`,(select sum(`wallet_digital`.`transactions`.`debit`) from `wallet_digital`.`transactions` where `wallet_digital`.`transactions`.`status` = 'completed') AS `total_debits`,(select sum(`wallet_digital`.`transactions`.`credit`) from `wallet_digital`.`transactions` where `wallet_digital`.`transactions`.`status` = 'completed') AS `total_credits`,(select count(0) from `wallet_digital`.`transactions` where `wallet_digital`.`transactions`.`status` = 'completed') AS `total_transactions` from `wallet_digital`.`account_balances` `ab`]]></view_script>
+			<column name="total_accounts" type="BIGINT" />
+			<column name="total_balance" type="DECIMAL" />
+			<column name="total_debits" type="DECIMAL" />
+			<column name="total_credits" type="DECIMAL" />
+			<column name="total_transactions" type="BIGINT" />
+		</view>
+		<view name="v_transactions_detail" >
+			<view_script><![CDATA[CREATE VIEW ${nameWithSchemaName} AS select `t`.`id` AS `transaction_id`,`t`.`transaction_uuid` AS `transaction_uuid`,`t`.`transaction_type` AS `transaction_type`,`t`.`status` AS `status`,`t`.`debit` AS `debit`,`t`.`credit` AS `credit`,`t`.`debit` - `t`.`credit` AS `net_amount`,`t`.`account_id` AS `account_id`,`a`.`account_number` AS `account_number`,`a`.`user_id` AS `user_id`,`t`.`related_transaction_id` AS `related_transaction_id`,`t`.`description` AS `description`,`t`.`idempotency_key` AS `idempotency_key`,`t`.`created_at` AS `created_at` from (`wallet_digital`.`transactions` `t` join `wallet_digital`.`accounts` `a` on(`t`.`account_id` = `a`.`id`))]]></view_script>
+			<column name="transaction_id" type="BIGINT" />
+			<column name="transaction_uuid" type="CHAR" />
+			<column name="transaction_type" type="VARCHAR" >
+				<comment><![CDATA[deposito, retiro, transferencia_out, transferencia_in]]></comment>
+			</column>
+			<column name="status" type="VARCHAR" >
+				<comment><![CDATA[completed, pending, failed]]></comment>
+			</column>
+			<column name="debit" type="DECIMAL" >
+				<comment><![CDATA[Monto que ENTRA (dep├│sitos, transfer IN)]]></comment>
+			</column>
+			<column name="credit" type="DECIMAL" >
+				<comment><![CDATA[Monto que SALE (retiros, transfer OUT)]]></comment>
+			</column>
+			<column name="net_amount" type="DECIMAL" />
+			<column name="account_id" type="BIGINT" >
+				<comment><![CDATA[Cuenta involucrada en esta transacci├│n]]></comment>
+			</column>
+			<column name="account_number" type="VARCHAR" />
+			<column name="user_id" type="VARCHAR" >
+				<comment><![CDATA[ID del usuario del sistema padre]]></comment>
+			</column>
+			<column name="related_transaction_id" type="BIGINT" >
+				<comment><![CDATA[Para transferencias: ID de la transacci├│n relacionada]]></comment>
+			</column>
+			<column name="description" type="VARCHAR" />
+			<column name="idempotency_key" type="VARCHAR" >
+				<comment><![CDATA[Para prevenir duplicados]]></comment>
+			</column>
+			<column name="created_at" type="TIMESTAMP" />
+		</view>
+		<procedure name="crear_cuenta" id="a761f7de-fb9d-48e9-ac58-0f522ea10cf9" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_user_id VARCHAR(255),
+    OUT p_account_id BIGINT,
+    OUT p_account_number VARCHAR(50)
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
+    -- Verificar si ya existe cuenta para este usuario
+    IF EXISTS (SELECT 1 FROM accounts WHERE user_id = p_user_id) THEN
+        SIGNAL SQLSTATE '45000' 
+        SET MESSAGE_TEXT = 'Usuario ya tiene cuenta creada';
+    END IF;
+    
+    -- Generar número de cuenta basado en user_id
+    SET p_account_number = CONCAT(
+        'ACC', 
+        LPAD(CONV(SUBSTRING(MD5(CONCAT('user_', p_user_id)), 1, 8), 16, 10), 10, '0'),
+        LPAD(FLOOR(RAND() * 10000), 4, '0')
+    );
+    
+    -- Crear cuenta
+    INSERT INTO accounts (
+        user_id, 
+        account_number, 
+        currency_code, 
+        status
+    ) VALUES (
+        p_user_id, 
+        p_account_number, 
+        'COP', 
+        'active'
+    );
+    
+    SET p_account_id = LAST_INSERT_ID();
+    
+    -- Inicializar balance
+    INSERT INTO account_balances (
+        account_id, 
+        available_balance, 
+        currency_code, 
+        version
+    ) VALUES (
+        p_account_id, 
+        0.0000, 
+        'COP', 
+        0
+    );
+    
+    COMMIT;
+END]]></string>
+		</procedure>
+		<procedure name="crear_cuenta_con_saldo_inicial" id="26bd2d5c-eab0-4aba-837f-e0d6c30ddfdc" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_user_id VARCHAR(255),
+    IN p_initial_balance DECIMAL(19, 4),
+    IN p_description VARCHAR(500),
+    IN p_idempotency_key VARCHAR(255),
+    OUT p_account_id BIGINT,
+    OUT p_account_number VARCHAR(50),
+    OUT p_transaction_id BIGINT,
+    OUT p_transaction_uuid CHAR(36),
+    OUT p_success BOOLEAN,
+    OUT p_error VARCHAR(500)
+)
+proc_label: BEGIN
+    DECLARE v_account_exists BOOLEAN DEFAULT FALSE;
+    DECLARE v_existing_account_id BIGINT;
+    DECLARE v_existing_account_number VARCHAR(50);
+    DECLARE v_current_version BIGINT;
+    DECLARE v_rows_affected INT;
+    
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET p_success = FALSE;
+        SET p_error = 'Error en base de datos';
+    END;
+    
+    SET p_success = FALSE;
+    SET p_error = NULL;
+    
+    -- Validaciones
+    IF p_initial_balance < 0 THEN
+        SET p_error = 'Saldo inicial no puede ser negativo';
+        LEAVE proc_label;
+    END IF;
+    
+    START TRANSACTION;
+    
+    -- 1. Verificar si la cuenta ya existe
+    SELECT id, account_number
+    INTO v_existing_account_id, v_existing_account_number
+    FROM accounts
+    WHERE user_id = p_user_id
+    LIMIT 1;
+    
+    IF v_existing_account_id IS NOT NULL THEN
+        SET v_account_exists = TRUE;
+        SET p_account_id = v_existing_account_id;
+        SET p_account_number = v_existing_account_number;
+    ELSE
+        -- 2. Crear nueva cuenta
+        SET p_account_number = CONCAT(
+            'ACC', 
+            LPAD(CONV(SUBSTRING(MD5(CONCAT('user_', p_user_id)), 1, 8), 16, 10), 10, '0'),
+            LPAD(FLOOR(RAND() * 10000), 4, '0')
+        );
+        
+        INSERT INTO accounts (
+            user_id, 
+            account_number, 
+            currency_code, 
+            status
+        ) VALUES (
+            p_user_id, 
+            p_account_number, 
+            'COP', 
+            'active'
+        );
+        
+        SET p_account_id = LAST_INSERT_ID();
+        
+        -- 3. Inicializar balance en 0
+        INSERT INTO account_balances (
+            account_id, 
+            available_balance, 
+            currency_code, 
+            version
+        ) VALUES (
+            p_account_id, 
+            0.0000, 
+            'COP', 
+            0
+        );
+    END IF;
+    
+    -- 4. Si hay saldo inicial, depositarlo
+    IF p_initial_balance > 0 THEN
+        
+        -- 4.1 Verificar si ya se depositó (idempotencia)
+        IF p_idempotency_key IS NOT NULL THEN
+            SELECT id, transaction_uuid 
+            INTO p_transaction_id, p_transaction_uuid
+            FROM transactions 
+            WHERE idempotency_key = p_idempotency_key
+              AND status = 'completed'
+            LIMIT 1;
+            
+            IF p_transaction_id IS NOT NULL THEN
+                -- Ya existe el depósito
+                COMMIT;
+                SET p_success = TRUE;
+                SET p_error = 'Depósito ya existía (idempotente)';
+                LEAVE proc_label;
+            END IF;
+        END IF;
+        
+        -- 4.2 Leer balance actual con lock
+        SELECT version
+        INTO v_current_version
+        FROM account_balances
+        WHERE account_id = p_account_id
+        FOR UPDATE;
+        
+        -- 4.3 Crear transacción (DEPÓSITO: solo debit)
+        SET p_transaction_uuid = UUID();
+        INSERT INTO transactions (
+            transaction_uuid,
+            transaction_type,
+            status,
+            debit,
+            account_id,
+            currency_code,
+            description,
+            idempotency_key,
+            created_by
+        ) VALUES (
+            p_transaction_uuid,
+            'deposito',
+            'completed',
+            p_initial_balance,
+            p_account_id,
+            'COP',
+            p_description,
+            p_idempotency_key,
+            NULL
+        );
+        
+        SET p_transaction_id = LAST_INSERT_ID();
+        
+        -- 4.4 Actualizar balance
+        UPDATE account_balances
+        SET 
+            available_balance = available_balance + p_initial_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_account_id
+          AND version = v_current_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET p_error = 'Conflicto de concurrencia';
+            LEAVE proc_label;
+        END IF;
+    END IF;
+    
+    COMMIT;
+    SET p_success = TRUE;
+    
+    IF v_account_exists THEN
+        SET p_error = 'Cuenta ya existía, saldo depositado';
+    ELSE
+        SET p_error = NULL;
+    END IF;
+    
+END]]></string>
+		</procedure>
+		<procedure name="crear_deposito" id="27a2166f-0d42-4136-9b58-b46ca1b0194f" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_account_id BIGINT,
+    IN p_amount DECIMAL(19, 13),
+    IN p_description VARCHAR(500),
+    IN p_idempotency_key VARCHAR(255),
+    OUT p_transaction_id BIGINT,
+    OUT p_transaction_uuid CHAR(36),
+    OUT p_new_balance DECIMAL(19, 13),
+    OUT p_success BOOLEAN,
+    OUT p_error VARCHAR(500)
+)
+proc_label:BEGIN
+    DECLARE v_current_balance DECIMAL(19, 13);
+    DECLARE v_current_version BIGINT;
+    DECLARE v_rows_affected INT;
+    DECLARE v_retry_count INT DEFAULT 0;
+    DECLARE v_max_retries INT DEFAULT 3;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET p_success = FALSE;
+        SET p_error = 'Error en la transacción de depósito';
+    END;
+    
+    SET p_success = FALSE;
+    SET p_error = NULL;
+    
+    IF p_amount <= 0 THEN
+        SET p_error = 'El monto debe ser mayor a 0';
+        LEAVE proc_label;
+    END IF;
+    
+    retry_loop: WHILE v_retry_count < v_max_retries DO
+        START TRANSACTION;
+        
+        SELECT available_balance, version
+        INTO v_current_balance, v_current_version
+        FROM account_balances
+        WHERE account_id = p_account_id
+        FOR UPDATE;
+        
+        IF v_current_balance IS NULL THEN
+            ROLLBACK;
+            SET p_error = 'Cuenta no encontrada o sin balance';
+            LEAVE proc_label;
+        END IF;
+        
+        SET p_transaction_uuid = UUID();
+        INSERT INTO transactions (
+            transaction_uuid,
+            transaction_type,
+            status,
+            debit,
+            account_id,
+            currency_code,
+            description,
+            idempotency_key,
+            created_by
+        ) VALUES (
+            p_transaction_uuid,
+            'deposito',
+            'completed',
+            p_amount,
+            p_account_id,
+            'COP',
+            COALESCE(p_description, 'Depósito'),
+            p_idempotency_key,
+            NULL
+        );
+        
+        SET p_transaction_id = LAST_INSERT_ID();
+        SET p_new_balance = v_current_balance + p_amount;
+        
+        UPDATE account_balances
+        SET 
+            available_balance = p_new_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_account_id
+          AND version = v_current_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            
+            IF v_retry_count >= v_max_retries THEN
+                SET p_error = CONCAT('Conflicto de concurrencia después de ', v_max_retries, ' intentos');
+                LEAVE proc_label;
+            END IF;
+            
+            DO SLEEP(0.01 * v_retry_count);
+            ITERATE retry_loop;
+        END IF;
+        
+        COMMIT;
+        SET p_success = TRUE;
+        LEAVE retry_loop;
+    END WHILE;
+END]]></string>
+		</procedure>
+		<procedure name="crear_retiro" id="9a7d541b-844e-4c7e-b6b1-d85234a79b6d" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_account_id BIGINT,
+    IN p_amount DECIMAL(19, 13),
+    IN p_description VARCHAR(500),
+    IN p_idempotency_key VARCHAR(255),
+    OUT p_transaction_id BIGINT,
+    OUT p_transaction_uuid CHAR(36),
+    OUT p_new_balance DECIMAL(19, 13),
+    OUT p_success BOOLEAN,
+    OUT p_error VARCHAR(500)
+)
+proc_label:BEGIN
+    DECLARE v_current_balance DECIMAL(19, 13);
+    DECLARE v_current_version BIGINT;
+    DECLARE v_rows_affected INT;
+    DECLARE v_retry_count INT DEFAULT 0;
+    DECLARE v_max_retries INT DEFAULT 3;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET p_success = FALSE;
+        SET p_error = 'Error en la transacción de retiro';
+    END;
+    
+    SET p_success = FALSE;
+    SET p_error = NULL;
+    
+    IF p_amount <= 0 THEN
+        SET p_error = 'El monto debe ser mayor a 0';
+        LEAVE proc_label;
+    END IF;
+    
+    retry_loop: WHILE v_retry_count < v_max_retries DO
+        START TRANSACTION;
+        
+        SELECT available_balance, version
+        INTO v_current_balance, v_current_version
+        FROM account_balances
+        WHERE account_id = p_account_id
+        FOR UPDATE;
+        
+        IF v_current_balance IS NULL THEN
+            ROLLBACK;
+            SET p_error = 'Cuenta no encontrada o sin balance';
+            LEAVE proc_label;
+        END IF;
+        
+        IF v_current_balance < p_amount THEN
+            ROLLBACK;
+            SET p_error = CONCAT('Saldo insuficiente: disponible $', v_current_balance, ', requerido $', p_amount);
+            LEAVE proc_label;
+        END IF;
+        
+        SET p_transaction_uuid = UUID();
+        INSERT INTO transactions (
+            transaction_uuid,
+            transaction_type,
+            status,
+            credit,
+            account_id,
+            currency_code,
+            description,
+            idempotency_key,
+            created_by
+        ) VALUES (
+            p_transaction_uuid,
+            'retiro',
+            'completed',
+            p_amount,
+            p_account_id,
+            'COP',
+            COALESCE(p_description, 'Retiro'),
+            p_idempotency_key,
+            NULL
+        );
+        
+        SET p_transaction_id = LAST_INSERT_ID();
+        SET p_new_balance = v_current_balance - p_amount;
+        
+        UPDATE account_balances
+        SET 
+            available_balance = p_new_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_account_id
+          AND version = v_current_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            
+            IF v_retry_count >= v_max_retries THEN
+                SET p_error = CONCAT('Conflicto de concurrencia después de ', v_max_retries, ' intentos');
+                LEAVE proc_label;
+            END IF;
+            
+            DO SLEEP(0.01 * v_retry_count);
+            ITERATE retry_loop;
+        END IF;
+        
+        COMMIT;
+        SET p_success = TRUE;
+        LEAVE retry_loop;
+    END WHILE;
+END]]></string>
+		</procedure>
+		<procedure name="deposito" id="a1478d7e-ee5a-41a3-b2d8-33c986e0814f" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_account_id BIGINT,
+    IN p_amount DECIMAL(19, 4),
+    IN p_description VARCHAR(500),
+    IN p_idempotency_key VARCHAR(255),
+    OUT p_transaction_id BIGINT,
+    OUT p_transaction_uuid CHAR(36),
+    OUT p_success BOOLEAN,
+    OUT p_error VARCHAR(500)
+)
+proc_label: BEGIN
+    DECLARE v_current_balance DECIMAL(19, 4);
+    DECLARE v_new_balance DECIMAL(19, 4);
+    DECLARE v_current_version BIGINT;
+    DECLARE v_rows_affected INT;
+    DECLARE v_retry_count INT DEFAULT 0;
+    DECLARE v_max_retries INT DEFAULT 3;
+    DECLARE v_error_code INT;
+    DECLARE v_error_msg TEXT;
+    
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        GET DIAGNOSTICS CONDITION 1
+            v_error_code = MYSQL_ERRNO,
+            v_error_msg = MESSAGE_TEXT;
+        
+        ROLLBACK;
+        SET p_success = FALSE;
+        SET p_error = CONCAT('Error SQL (', v_error_code, '): ', v_error_msg);
+    END;
+    
+    SET p_success = FALSE;
+    SET p_error = NULL;
+    
+    -- Validaciones
+    IF p_amount <= 0 THEN
+        SET p_error = 'Monto inválido (debe ser > 0)';
+        LEAVE proc_label;
+    END IF;
+    
+    IF p_account_id IS NULL THEN
+        SET p_error = 'account_id es NULL';
+        LEAVE proc_label;
+    END IF;
+    
+    -- Verificar que la cuenta existe y está activa
+    IF NOT EXISTS (SELECT 1 FROM accounts WHERE id = p_account_id AND status = 'active') THEN
+        SET p_error = CONCAT('Cuenta ', p_account_id, ' no existe o está inactiva');
+        LEAVE proc_label;
+    END IF;
+    
+    -- Verificar que existe el balance
+    IF NOT EXISTS (SELECT 1 FROM account_balances WHERE account_id = p_account_id) THEN
+        SET p_error = CONCAT('Balance no existe para cuenta ', p_account_id);
+        LEAVE proc_label;
+    END IF;
+    
+    -- VERIFICAR IDEMPOTENCIA PRIMERO (antes de cualquier lock)
+    IF p_idempotency_key IS NOT NULL THEN
+        SELECT id, transaction_uuid
+        INTO p_transaction_id, p_transaction_uuid
+        FROM transactions
+        WHERE idempotency_key = p_idempotency_key
+          AND status = 'completed'
+        LIMIT 1;
+        
+        IF p_transaction_id IS NOT NULL THEN
+            SET p_success = TRUE;
+            SET p_error = 'Transacción duplicada (idempotente)';
+            LEAVE proc_label;
+        END IF;
+    END IF;
+    
+    retry_loop: WHILE v_retry_count < v_max_retries DO
+        START TRANSACTION;
+        
+        -- Bloquear cuenta y leer balance
+        SELECT available_balance, version
+        INTO v_current_balance, v_current_version
+        FROM account_balances
+        WHERE account_id = p_account_id
+        FOR UPDATE;
+
+        -- Calcular nuevo balance
+        SET v_new_balance = v_current_balance + p_amount;
+        
+        -- Crear transacción (DEPÓSITO: solo debit) CON IDEMPOTENCY KEY
+        SET p_transaction_uuid = UUID();
+        INSERT INTO transactions (
+            transaction_uuid, 
+            transaction_type, 
+            status, 
+            debit,
+            account_id,
+            currency_code, 
+            description,
+            idempotency_key,
+            created_by
+        ) VALUES (
+            p_transaction_uuid, 
+            'deposito', 
+            'completed', 
+            p_amount,
+            p_account_id,
+            'COP', 
+            COALESCE(p_description, 'Depósito'),
+            p_idempotency_key,
+            NULL
+        );
+        SET p_transaction_id = LAST_INSERT_ID();
+        
+        -- Actualizar balance
+        UPDATE account_balances
+        SET 
+            available_balance = v_new_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_account_id
+          AND version = v_current_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            IF v_retry_count >= v_max_retries THEN
+                SET p_error = CONCAT('Conflicto de concurrencia después de ', v_max_retries, ' intentos');
+                LEAVE proc_label;
+            END IF;
+            DO SLEEP(0.01 * v_retry_count);
+            ITERATE retry_loop;
+        END IF;
+
+        COMMIT;
+        SET p_success = TRUE;
+        LEAVE retry_loop;
+    END WHILE;
+END]]></string>
+		</procedure>
+		<procedure name="estadisticas_auditoria" id="27407fb6-1c1d-4e93-baba-d3ad005a8892" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}()
+BEGIN
+    SELECT 
+        table_name,
+        operation,
+        COUNT(*) as total_operaciones,
+        MIN(created_at) as primera_operacion,
+        MAX(created_at) as ultima_operacion
+    FROM audit_log
+    GROUP BY table_name, operation
+    ORDER BY table_name, operation;
+END]]></string>
+		</procedure>
+		<procedure name="obtener_auditoria" id="c02d954f-0479-4bd5-8392-7fce0766abf3" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_table_name VARCHAR(64),
+    IN p_record_id BIGINT,
+    IN p_limit INT
+)
+BEGIN
+    IF p_limit IS NULL OR p_limit <= 0 THEN
+        SET p_limit = 100;
+    END IF;
+    
+    SELECT 
+        id,
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        created_at,
+        user_id,
+        old_values,
+        new_values,
+        description
+    FROM audit_log
+    WHERE (p_table_name IS NULL OR table_name = p_table_name)
+      AND (p_record_id IS NULL OR record_id = p_record_id)
+    ORDER BY created_at DESC
+    LIMIT p_limit;
+END]]></string>
+		</procedure>
+		<procedure name="obtener_auditoria_cuenta" id="c481dd1f-a6af-4d14-882c-f6a9de512257" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_account_id BIGINT,
+    IN p_limit INT
+)
+BEGIN
+    IF p_limit IS NULL OR p_limit <= 0 THEN
+        SET p_limit = 100;
+    END IF;
+    
+    SELECT 
+        id,
+        audit_uuid,
+        table_name,
+        operation,
+        created_at,
+        description,
+        old_values,
+        new_values,
+        transaction_id
+    FROM audit_log
+    WHERE (table_name = 'accounts' AND record_id = p_account_id)
+       OR (table_name = 'account_balances' AND record_id = p_account_id)
+       OR (table_name = 'transactions' AND new_values LIKE CONCAT('%"account_id":', p_account_id, '%'))
+    ORDER BY created_at DESC
+    LIMIT p_limit;
+END]]></string>
+		</procedure>
+		<procedure name="obtener_auditoria_periodo" id="dcf7c782-52f5-4092-a170-72dd3cf23742" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_fecha_desde DATETIME,
+    IN p_fecha_hasta DATETIME,
+    IN p_operation VARCHAR(10),
+    IN p_limit INT
+)
+BEGIN
+    IF p_limit IS NULL OR p_limit <= 0 THEN
+        SET p_limit = 1000;
+    END IF;
+    
+    SELECT 
+        id,
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        created_at,
+        description,
+        user_id,
+        transaction_id
+    FROM audit_log
+    WHERE created_at BETWEEN p_fecha_desde AND p_fecha_hasta
+      AND (p_operation IS NULL OR operation = p_operation)
+    ORDER BY created_at DESC
+    LIMIT p_limit;
+END]]></string>
+		</procedure>
+		<procedure name="obtener_balance" id="d683b2dc-d7af-4eb2-9350-29674218a631" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_account_id BIGINT,
+    OUT p_balance DECIMAL(19, 4),
+    OUT p_currency CHAR(3),
+    OUT p_user_id VARCHAR(255)
+)
+BEGIN
+    -- Obtener balance, currency Y user_id en una sola consulta
+    SELECT 
+        ab.available_balance,
+        ab.currency_code,
+        a.user_id
+    INTO 
+        p_balance,
+        p_currency,
+        p_user_id
+    FROM account_balances ab
+    INNER JOIN accounts a ON ab.account_id = a.id
+    WHERE ab.account_id = p_account_id;
+    
+    -- Si no existe, los valores serán NULL
+END]]></string>
+		</procedure>
+		<procedure name="obtener_estado_cuenta" id="d84a3a48-4952-414a-9cc8-c352e0134918" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_account_id BIGINT,
+    IN p_limit INT
+)
+BEGIN
+    SELECT 
+        t.id,
+        t.created_at as transaction_date,
+        t.transaction_type,
+        t.debit,
+        t.credit,
+        t.description,
+        t.transaction_uuid,
+        t.status,
+        t.related_transaction_id
+    FROM transactions t
+    WHERE t.account_id = p_account_id
+    ORDER BY t.created_at DESC, t.id DESC
+    LIMIT p_limit;
+END]]></string>
+		</procedure>
+		<procedure name="retiro" id="04dbe577-c32e-46ac-9f40-7b8d5d202c6d" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_account_id BIGINT,
+    IN p_amount DECIMAL(19, 4),
+    IN p_description VARCHAR(500),
+    IN p_idempotency_key VARCHAR(255),
+    OUT p_transaction_id BIGINT,
+    OUT p_transaction_uuid CHAR(36),
+    OUT p_success BOOLEAN,
+    OUT p_error VARCHAR(500)
+)
+proc_label: BEGIN
+    DECLARE v_current_balance DECIMAL(19, 4);
+    DECLARE v_new_balance DECIMAL(19, 4);
+    DECLARE v_current_version BIGINT;
+    DECLARE v_rows_affected INT;
+    DECLARE v_retry_count INT DEFAULT 0;
+    DECLARE v_max_retries INT DEFAULT 3;
+    DECLARE v_error_code INT;
+    DECLARE v_error_msg TEXT;
+    
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        GET DIAGNOSTICS CONDITION 1
+            v_error_code = MYSQL_ERRNO,
+            v_error_msg = MESSAGE_TEXT;
+        
+        ROLLBACK;
+        SET p_success = FALSE;
+        SET p_error = CONCAT('Error SQL (', v_error_code, '): ', v_error_msg);
+    END;
+    
+    SET p_success = FALSE;
+    SET p_error = NULL;
+    
+    -- Validaciones
+    IF p_amount <= 0 THEN
+        SET p_error = 'Monto inválido (debe ser > 0)';
+        LEAVE proc_label;
+    END IF;
+    
+    IF p_account_id IS NULL THEN
+        SET p_error = 'account_id es NULL';
+        LEAVE proc_label;
+    END IF;
+    
+    IF NOT EXISTS (SELECT 1 FROM accounts WHERE id = p_account_id AND status = 'active') THEN
+        SET p_error = CONCAT('Cuenta ', p_account_id, ' no existe o está inactiva');
+        LEAVE proc_label;
+    END IF;
+    
+    IF NOT EXISTS (SELECT 1 FROM account_balances WHERE account_id = p_account_id) THEN
+        SET p_error = CONCAT('Balance no existe para cuenta ', p_account_id);
+        LEAVE proc_label;
+    END IF;
+    
+    -- VERIFICAR IDEMPOTENCIA PRIMERO
+    IF p_idempotency_key IS NOT NULL THEN
+        SELECT id, transaction_uuid
+        INTO p_transaction_id, p_transaction_uuid
+        FROM transactions
+        WHERE idempotency_key = p_idempotency_key
+          AND status = 'completed'
+        LIMIT 1;
+        
+        IF p_transaction_id IS NOT NULL THEN
+            SET p_success = TRUE;
+            SET p_error = 'Transacción duplicada (idempotente)';
+            LEAVE proc_label;
+        END IF;
+    END IF;
+    
+    retry_loop: WHILE v_retry_count < v_max_retries DO
+        START TRANSACTION;
+        
+        -- Bloquear cuenta y leer balance
+        SELECT available_balance, version
+        INTO v_current_balance, v_current_version
+        FROM account_balances
+        WHERE account_id = p_account_id
+        FOR UPDATE;
+
+        -- Validar saldo suficiente
+        IF v_current_balance < p_amount THEN
+            ROLLBACK;
+            SET p_error = CONCAT('Saldo insuficiente: disponible $', v_current_balance, ', requerido $', p_amount);
+            LEAVE proc_label;
+        END IF;
+
+        -- Calcular nuevo balance
+        SET v_new_balance = v_current_balance - p_amount;
+        
+        -- Crear transacción (RETIRO: solo credit) CON IDEMPOTENCY KEY
+        SET p_transaction_uuid = UUID();
+        INSERT INTO transactions (
+            transaction_uuid, 
+            transaction_type, 
+            status, 
+            credit,
+            account_id,
+            currency_code, 
+            description,
+            idempotency_key,
+            created_by
+        ) VALUES (
+            p_transaction_uuid, 
+            'retiro', 
+            'completed', 
+            p_amount,
+            p_account_id,
+            'COP', 
+            COALESCE(p_description, 'Retiro'),
+            p_idempotency_key,
+            NULL
+        );
+        SET p_transaction_id = LAST_INSERT_ID();
+        
+        -- Actualizar balance
+        UPDATE account_balances
+        SET 
+            available_balance = v_new_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_account_id
+          AND version = v_current_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            IF v_retry_count >= v_max_retries THEN
+                SET p_error = CONCAT('Conflicto de concurrencia después de ', v_max_retries, ' intentos');
+                LEAVE proc_label;
+            END IF;
+            DO SLEEP(0.01 * v_retry_count);
+            ITERATE retry_loop;
+        END IF;
+
+        COMMIT;
+        SET p_success = TRUE;
+        LEAVE retry_loop;
+    END WHILE;
+END]]></string>
+		</procedure>
+		<procedure name="transferencia" id="5c12eafe-9945-48b3-ab10-40465e0910fa" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_from_account_id BIGINT,
+    IN p_to_account_id BIGINT,
+    IN p_amount DECIMAL(19, 4),
+    IN p_description VARCHAR(500),
+    IN p_idempotency_key VARCHAR(255),
+    OUT p_transaction_id_from BIGINT,
+    OUT p_transaction_id_to BIGINT,
+    OUT p_transaction_uuid_from CHAR(36),
+    OUT p_transaction_uuid_to CHAR(36),
+    OUT p_success BOOLEAN,
+    OUT p_error VARCHAR(500)
+)
+proc_label: BEGIN
+    DECLARE v_from_balance DECIMAL(19, 4);
+    DECLARE v_to_balance DECIMAL(19, 4);
+    DECLARE v_new_from_balance DECIMAL(19, 4);
+    DECLARE v_new_to_balance DECIMAL(19, 4);
+    DECLARE v_from_version BIGINT;
+    DECLARE v_to_version BIGINT;
+    DECLARE v_rows_affected INT;
+    DECLARE v_retry_count INT DEFAULT 0;
+    DECLARE v_max_retries INT DEFAULT 3;
+    DECLARE v_first_account BIGINT;
+    DECLARE v_second_account BIGINT;
+    DECLARE v_error_code INT;
+    DECLARE v_error_msg TEXT;
+    
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        GET DIAGNOSTICS CONDITION 1
+            v_error_code = MYSQL_ERRNO,
+            v_error_msg = MESSAGE_TEXT;
+        
+        ROLLBACK;
+        SET p_success = FALSE;
+        SET p_error = CONCAT('Error SQL (', v_error_code, '): ', v_error_msg);
+    END;
+    
+    SET p_success = FALSE;
+    SET p_error = NULL;
+    
+    -- Validaciones
+    IF p_amount <= 0 THEN
+        SET p_error = 'Monto inválido (debe ser > 0)';
+        LEAVE proc_label;
+    END IF;
+    
+    IF p_from_account_id = p_to_account_id THEN
+        SET p_error = 'No se puede transferir a la misma cuenta';
+        LEAVE proc_label;
+    END IF;
+    
+    IF NOT EXISTS (SELECT 1 FROM accounts WHERE id = p_from_account_id AND status = 'active') THEN
+        SET p_error = CONCAT('Cuenta origen ', p_from_account_id, ' no existe o está inactiva');
+        LEAVE proc_label;
+    END IF;
+    
+    IF NOT EXISTS (SELECT 1 FROM accounts WHERE id = p_to_account_id AND status = 'active') THEN
+        SET p_error = CONCAT('Cuenta destino ', p_to_account_id, ' no existe o está inactiva');
+        LEAVE proc_label;
+    END IF;
+    
+    -- VERIFICAR IDEMPOTENCIA PRIMERO
+    IF p_idempotency_key IS NOT NULL THEN
+        SELECT id, transaction_uuid, related_transaction_id
+        INTO p_transaction_id_from, p_transaction_uuid_from, p_transaction_id_to
+        FROM transactions
+        WHERE idempotency_key = p_idempotency_key
+          AND status = 'completed'
+        LIMIT 1;
+        
+        IF p_transaction_id_from IS NOT NULL THEN
+            -- Obtener UUID de la segunda transacción
+            SELECT transaction_uuid INTO p_transaction_uuid_to
+            FROM transactions WHERE id = p_transaction_id_to;
+            
+            SET p_success = TRUE;
+            SET p_error = 'Transacción duplicada (idempotente)';
+            LEAVE proc_label;
+        END IF;
+    END IF;
+    
+    -- CLAVE: Determinar orden de bloqueo (ascendente por ID)
+    IF p_from_account_id < p_to_account_id THEN
+        SET v_first_account = p_from_account_id;
+        SET v_second_account = p_to_account_id;
+    ELSE
+        SET v_first_account = p_to_account_id;
+        SET v_second_account = p_from_account_id;
+    END IF;
+    
+    retry_loop: WHILE v_retry_count < v_max_retries DO
+        START TRANSACTION;
+        
+        -- Bloquear primera cuenta (menor ID)
+        IF v_first_account = p_from_account_id THEN
+            SELECT available_balance, version
+            INTO v_from_balance, v_from_version
+            FROM account_balances
+            WHERE account_id = v_first_account
+            FOR UPDATE;
+            
+            -- Bloquear segunda cuenta
+            SELECT available_balance, version
+            INTO v_to_balance, v_to_version
+            FROM account_balances
+            WHERE account_id = v_second_account
+            FOR UPDATE;
+        ELSE
+            SELECT available_balance, version
+            INTO v_to_balance, v_to_version
+            FROM account_balances
+            WHERE account_id = v_first_account
+            FOR UPDATE;
+            
+            -- Bloquear segunda cuenta
+            SELECT available_balance, version
+            INTO v_from_balance, v_from_version
+            FROM account_balances
+            WHERE account_id = v_second_account
+            FOR UPDATE;
+        END IF;
+        
+        -- Validar saldo suficiente
+        IF v_from_balance < p_amount THEN
+            ROLLBACK;
+            SET p_error = CONCAT('Saldo insuficiente: disponible $', v_from_balance, ', requerido $', p_amount);
+            LEAVE proc_label;
+        END IF;
+        
+        -- Calcular nuevos balances
+        SET v_new_from_balance = v_from_balance - p_amount;
+        SET v_new_to_balance = v_to_balance + p_amount;
+        
+        -- 1. Crear transacción CREDIT en cuenta origen (sale dinero) CON IDEMPOTENCY KEY
+        SET p_transaction_uuid_from = UUID();
+        INSERT INTO transactions (
+            transaction_uuid,
+            transaction_type,
+            status,
+            credit,
+            account_id,
+            currency_code,
+            description,
+            idempotency_key,
+            created_by
+        ) VALUES (
+            p_transaction_uuid_from,
+            'transferencia_out',
+            'completed',
+            p_amount,
+            p_from_account_id,
+            'COP',
+            CONCAT('Transferencia a cuenta ', p_to_account_id, ': ', COALESCE(p_description, 'Transferencia')),
+            p_idempotency_key,
+            NULL
+        );
+        SET p_transaction_id_from = LAST_INSERT_ID();
+        
+        -- 2. Crear transacción DEBIT en cuenta destino (entra dinero)
+        SET p_transaction_uuid_to = UUID();
+        INSERT INTO transactions (
+            transaction_uuid,
+            transaction_type,
+            status,
+            debit,
+            account_id,
+            currency_code,
+            description,
+            related_transaction_id,
+            created_by
+        ) VALUES (
+            p_transaction_uuid_to,
+            'transferencia_in',
+            'completed',
+            p_amount,
+            p_to_account_id,
+            'COP',
+            CONCAT('Transferencia de cuenta ', p_from_account_id, ': ', COALESCE(p_description, 'Transferencia')),
+            p_transaction_id_from,
+            NULL
+        );
+        SET p_transaction_id_to = LAST_INSERT_ID();
+        
+        -- Actualizar related_transaction_id en la primera transacción
+        UPDATE transactions
+        SET related_transaction_id = p_transaction_id_to
+        WHERE id = p_transaction_id_from;
+        
+        -- 3. Actualizar cuenta origen
+        UPDATE account_balances
+        SET 
+            available_balance = v_new_from_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_from_account_id
+          AND version = v_from_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            
+            IF v_retry_count >= v_max_retries THEN
+                SET p_error = CONCAT('Conflicto de concurrencia en cuenta origen después de ', v_max_retries, ' intentos');
+                LEAVE proc_label;
+            END IF;
+            
+            DO SLEEP(0.01 * v_retry_count);
+            ITERATE retry_loop;
+        END IF;
+        
+        -- 4. Actualizar cuenta destino
+        UPDATE account_balances
+        SET 
+            available_balance = v_new_to_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_to_account_id
+          AND version = v_to_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            
+            IF v_retry_count >= v_max_retries THEN
+                SET p_error = CONCAT('Conflicto de concurrencia en cuenta destino después de ', v_max_retries, ' intentos');
+                LEAVE proc_label;
+            END IF;
+            
+            DO SLEEP(0.01 * v_retry_count);
+            ITERATE retry_loop;
+        END IF;
+        
+        COMMIT;
+        SET p_success = TRUE;
+        LEAVE retry_loop;
+    END WHILE;
+END]]></string>
+		</procedure>
+		<procedure name="transferir_entre_cuentas" id="afc6449d-78db-4b42-b73b-d01b8e00a01d" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    IN p_from_account_id BIGINT,
+    IN p_to_account_id BIGINT,
+    IN p_amount DECIMAL(19, 13),
+    IN p_description VARCHAR(500),
+    IN p_idempotency_key VARCHAR(255),
+    OUT p_transaction_id_from BIGINT,
+    OUT p_transaction_id_to BIGINT,
+    OUT p_transaction_uuid_from CHAR(36),
+    OUT p_transaction_uuid_to CHAR(36),
+    OUT p_success BOOLEAN,
+    OUT p_error VARCHAR(500)
+)
+proc_label:BEGIN
+    DECLARE v_from_balance DECIMAL(19, 13);
+    DECLARE v_to_balance DECIMAL(19, 13);
+    DECLARE v_from_version BIGINT;
+    DECLARE v_to_version BIGINT;
+    DECLARE v_new_from_balance DECIMAL(19, 13);
+    DECLARE v_new_to_balance DECIMAL(19, 13);
+    DECLARE v_rows_affected INT;
+    DECLARE v_retry_count INT DEFAULT 0;
+    DECLARE v_max_retries INT DEFAULT 3;
+    DECLARE v_first_account BIGINT;
+    DECLARE v_second_account BIGINT;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET p_success = FALSE;
+        SET p_error = 'Error en la transacción de transferencia';
+    END;
+    
+    SET p_success = FALSE;
+    SET p_error = NULL;
+    
+    IF p_from_account_id = p_to_account_id THEN
+        SET p_error = 'No se puede transferir a la misma cuenta';
+        LEAVE proc_label;
+    END IF;
+    
+    IF p_amount <= 0 THEN
+        SET p_error = 'El monto debe ser mayor a 0';
+        LEAVE proc_label;
+    END IF;
+    
+    IF p_from_account_id < p_to_account_id THEN
+        SET v_first_account = p_from_account_id;
+        SET v_second_account = p_to_account_id;
+    ELSE
+        SET v_first_account = p_to_account_id;
+        SET v_second_account = p_from_account_id;
+    END IF;
+    
+    retry_loop: WHILE v_retry_count < v_max_retries DO
+        START TRANSACTION;
+        
+        IF v_first_account = p_from_account_id THEN
+            SELECT available_balance, version
+            INTO v_from_balance, v_from_version
+            FROM account_balances
+            WHERE account_id = v_first_account
+            FOR UPDATE;
+            
+            SELECT available_balance, version
+            INTO v_to_balance, v_to_version
+            FROM account_balances
+            WHERE account_id = v_second_account
+            FOR UPDATE;
+        ELSE
+            SELECT available_balance, version
+            INTO v_to_balance, v_to_version
+            FROM account_balances
+            WHERE account_id = v_first_account
+            FOR UPDATE;
+            
+            SELECT available_balance, version
+            INTO v_from_balance, v_from_version
+            FROM account_balances
+            WHERE account_id = v_second_account
+            FOR UPDATE;
+        END IF;
+        
+        IF v_from_balance < p_amount THEN
+            ROLLBACK;
+            SET p_error = CONCAT('Saldo insuficiente: disponible $', v_from_balance, ', requerido $', p_amount);
+            LEAVE proc_label;
+        END IF;
+        
+        SET v_new_from_balance = v_from_balance - p_amount;
+        SET v_new_to_balance = v_to_balance + p_amount;
+        
+        SET p_transaction_uuid_from = UUID();
+        INSERT INTO transactions (
+            transaction_uuid,
+            transaction_type,
+            status,
+            credit,
+            account_id,
+            currency_code,
+            description,
+            idempotency_key,
+            created_by
+        ) VALUES (
+            p_transaction_uuid_from,
+            'transferencia_out',
+            'completed',
+            p_amount,
+            p_from_account_id,
+            'COP',
+            CONCAT('Transferencia a cuenta ', p_to_account_id, ': ', COALESCE(p_description, 'Transferencia')),
+            p_idempotency_key,
+            NULL
+        );
+        SET p_transaction_id_from = LAST_INSERT_ID();
+        
+        SET p_transaction_uuid_to = UUID();
+        INSERT INTO transactions (
+            transaction_uuid,
+            transaction_type,
+            status,
+            debit,
+            account_id,
+            currency_code,
+            description,
+            related_transaction_id,
+            created_by
+        ) VALUES (
+            p_transaction_uuid_to,
+            'transferencia_in',
+            'completed',
+            p_amount,
+            p_to_account_id,
+            'COP',
+            CONCAT('Transferencia de cuenta ', p_from_account_id, ': ', COALESCE(p_description, 'Transferencia')),
+            p_transaction_id_from,
+            NULL
+        );
+        SET p_transaction_id_to = LAST_INSERT_ID();
+        
+        UPDATE transactions
+        SET related_transaction_id = p_transaction_id_to
+        WHERE id = p_transaction_id_from;
+        
+        UPDATE account_balances
+        SET 
+            available_balance = v_new_from_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_from_account_id
+          AND version = v_from_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            
+            IF v_retry_count >= v_max_retries THEN
+                SET p_error = CONCAT('Conflicto de concurrencia en cuenta origen después de ', v_max_retries, ' intentos');
+                LEAVE proc_label;
+            END IF;
+            
+            DO SLEEP(0.01 * v_retry_count);
+            ITERATE retry_loop;
+        END IF;
+        
+        UPDATE account_balances
+        SET 
+            available_balance = v_new_to_balance,
+            last_transaction_at = NOW(),
+            version = version + 1
+        WHERE account_id = p_to_account_id
+          AND version = v_to_version;
+        
+        SET v_rows_affected = ROW_COUNT();
+        
+        IF v_rows_affected = 0 THEN
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            
+            IF v_retry_count >= v_max_retries THEN
+                SET p_error = CONCAT('Conflicto de concurrencia en cuenta destino después de ', v_max_retries, ' intentos');
+                LEAVE proc_label;
+            END IF;
+            
+            DO SLEEP(0.01 * v_retry_count);
+            ITERATE retry_loop;
+        END IF;
+        
+        COMMIT;
+        SET p_success = TRUE;
+        LEAVE retry_loop;
+    END WHILE;
+END]]></string>
+		</procedure>
+		<procedure name="verificar_balance_sistema" id="21194c7d-b8d5-4145-8dfe-7bf9719af7df" isSystem="false" params_known="n" >
+			<string><![CDATA[CREATE PROCEDURE ${nameWithSchemaName}(
+    OUT p_is_balanced BOOLEAN,
+    OUT p_total_balance DECIMAL(19, 13),
+    OUT p_total_accounts INT,
+    OUT p_total_debits DECIMAL(19, 13),
+    OUT p_total_credits DECIMAL(19, 13)
+)
+BEGIN
+    SELECT 
+        COUNT(*),
+        SUM(available_balance)
+    INTO p_total_accounts, p_total_balance
+    FROM account_balances;
+    
+    SELECT 
+        SUM(debit),
+        SUM(credit)
+    INTO p_total_debits, p_total_credits
+    FROM transactions
+    WHERE status = 'completed';
+    
+    SET p_total_balance = IFNULL(p_total_balance, 0);
+    SET p_total_debits = IFNULL(p_total_debits, 0);
+    SET p_total_credits = IFNULL(p_total_credits, 0);
+    
+    -- El balance total debe ser igual a (debits - credits)
+    -- Tolerancia aumentada a 0.0000000001 por mayor precisión
+    SET p_is_balanced = (ABS(p_total_balance - (p_total_debits - p_total_credits)) < 0.0000000001);
+END]]></string>
+		</procedure>
+		<trigger name="audit_accounts_delete" table="accounts" id="7c091d10-6422-48fb-b64d-ed4549cdb243" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER ${nameWithSchemaName} AFTER DELETE ON accounts FOR EACH ROW BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        user_id
+    ) VALUES (
+        UUID(),
+        'accounts',
+        'DELETE',
+        OLD.id,
+        CONCAT('{"id":', OLD.id, ',"account_number":"', OLD.account_number, '"}'),
+        OLD.user_id
+    );
+END]]></string>
+		</trigger>
+		<trigger name="audit_accounts_insert" table="accounts" id="9c67c86b-58b1-47cc-9d30-9c89e0afce7e" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER ${nameWithSchemaName} AFTER INSERT ON accounts FOR EACH ROW BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        new_values,
+        user_id
+    ) VALUES (
+        UUID(),
+        'accounts',
+        'INSERT',
+        NEW.id,
+        CONCAT('{"id":', NEW.id, 
+               ',"user_id":', NEW.user_id,
+               ',"account_number":"', NEW.account_number, '"}'),
+        NEW.user_id
+    );
+END]]></string>
+		</trigger>
+		<trigger name="audit_accounts_update" table="accounts" id="aa05bb9b-28cc-40ce-819a-a885543c03de" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER ${nameWithSchemaName} AFTER UPDATE ON accounts FOR EACH ROW BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        user_id
+    ) VALUES (
+        UUID(),
+        'accounts',
+        'UPDATE',
+        NEW.id,
+        CONCAT('{"status":"', OLD.status, '"}'),
+        CONCAT('{"status":"', NEW.status, '"}'),
+        NEW.user_id
+    );
+END]]></string>
+		</trigger>
+		<trigger name="audit_balances_update" table="account_balances" id="78c87b72-c385-4226-b9ed-3065a52dff71" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER ${nameWithSchemaName} AFTER UPDATE ON account_balances FOR EACH ROW BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        description
+    ) VALUES (
+        UUID(),
+        'account_balances',
+        'UPDATE',
+        NEW.account_id,
+        CONCAT('{"balance":', OLD.available_balance, ',"version":', OLD.version, '}'),
+        CONCAT('{"balance":', NEW.available_balance, ',"version":', NEW.version, '}'),
+        CONCAT('Balance cambio de ', OLD.available_balance, ' a ', NEW.available_balance)
+    );
+END]]></string>
+		</trigger>
+		<trigger name="audit_transactions_insert" table="transactions" id="4f9db2ee-416a-4fa0-b13a-d03b05cc28dc" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER ${nameWithSchemaName} AFTER INSERT ON transactions FOR EACH ROW BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        new_values,
+        transaction_id,
+        user_id,
+        description
+    ) VALUES (
+        UUID(),
+        'transactions',
+        'INSERT',
+        NEW.id,
+        CONCAT('{"id":', NEW.id, 
+               ',"type":"', NEW.transaction_type,
+               '","account_id":', NEW.account_id, '}'),
+        NEW.id,
+        NEW.created_by,
+        CONCAT(NEW.transaction_type, ' en cuenta ', NEW.account_id)
+    );
+END]]></string>
+		</trigger>
+		<trigger name="audit_transactions_update" table="transactions" id="5175e9c3-29f8-47f8-ae27-1e2362f12712" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER ${nameWithSchemaName} AFTER UPDATE ON transactions FOR EACH ROW BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        transaction_id
+    ) VALUES (
+        UUID(),
+        'transactions',
+        'UPDATE',
+        NEW.id,
+        CONCAT('{"status":"', OLD.status, '"}'),
+        CONCAT('{"status":"', NEW.status, '"}'),
+        NEW.id
+    );
+END]]></string>
+		</trigger>
+		<trigger name="prevent_audit_delete" table="audit_log" id="14e4c24a-7703-4f5d-9fcd-8bb539683782" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER ${nameWithSchemaName} BEFORE DELETE ON audit_log FOR EACH ROW BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'No se permite eliminar registros de auditoria';
+END]]></string>
+		</trigger>
+		<trigger name="prevent_audit_update" table="audit_log" id="cb75c03c-a61d-4561-a9f4-5fa6b2ff0a70" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER ${nameWithSchemaName} BEFORE UPDATE ON audit_log FOR EACH ROW BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'No se permite modificar registros de auditoria';
+END]]></string>
+		</trigger>
+	</schema>
+	<layout name="~Diagram with Sample Tools" id="7cf81799-37b9-4c68-ad9d-edfc226e6038" show_column_type="y" show_relation="columns" >
+		<entity schema="wallet_digital" name="audit_log" color="3986C1" x="760" y="285" />
+		<entity schema="wallet_digital" name="v_transactions_detail" color="BED3F4" x="323" y="285" />
+		<entity schema="wallet_digital" name="v_auditoria_balances" color="3986C1" x="57" y="285" />
+		<entity schema="wallet_digital" name="v_accounts_summary" color="BED3F4" x="57" y="57" />
+		<entity schema="wallet_digital" name="v_system_balance" color="BED3F4" x="342" y="57" />
+		<entity schema="wallet_digital" name="transactions" color="C7F4BE" x="1102" y="323" />
+		<entity schema="wallet_digital" name="accounts" color="C7F4BE" x="1083" y="76" />
+		<entity schema="wallet_digital" name="account_balances" color="C7F4BE" x="703" y="57" />
+		<script name="SQL Editor" id="2be52650-b26f-481b-b2f6-0b7672871795" language="SQL" >
+			<string><![CDATA[SELECT
+	id, user_id, account_number, currency_code, status, created_at, updated_at
+FROM
+	wallet_digital.accounts s;]]></string>
+		</script>
+		<script name="SQL_Editor" id="62e3021b-5fbd-43ca-9d06-76efaaf5c4d0" language="SQL" >
+			<string><![CDATA[-- 1. Deshabilitar temporalmente la verificación de claves foráneas
+-- Esto permite TRUNCAR tablas que tienen dependencias mutuas.
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- 2. Eliminar todos los registros transaccionales y de auditoría
+TRUNCATE TABLE wallet_digital.ledger_entries;
+TRUNCATE TABLE wallet_digital.transactions;
+TRUNCATE TABLE wallet_digital.lock_audit;
+TRUNCATE TABLE wallet_digital.transaction_failures;
+
+-- 3. Limpiar Cuentas y Usuarios no esenciales
+-- Esto elimina a todos los usuarios/cuentas de prueba, EXCEPTO la Cuenta de Control (ID 1)
+DELETE FROM wallet_digital.account_balances WHERE account_id > 1;
+DELETE FROM wallet_digital.accounts WHERE id > 1;
+DELETE FROM wallet_digital.users WHERE id > 1;
+
+-- 4. Restablecer el estado de la Cuenta de Control (ID=1)
+-- Le asignamos el saldo inicial grande (ej. 100 millones) para que los retiros puedan funcionar,
+-- y restablecemos la versión a 0.
+UPDATE wallet_digital.account_balances 
+SET 
+    available_balance = 100000000.0000, 
+    last_transaction_at = NULL, 
+    version = 0
+WHERE account_id = 1;
+
+-- 5. Restablecer los auto-incrementos (Opcional, pero recomendado)
+-- Esto asegura que las nuevas cuentas (Alice, Bob) comiencen desde ID 2, 3, etc.
+ALTER TABLE wallet_digital.users AUTO_INCREMENT = 2;
+ALTER TABLE wallet_digital.accounts AUTO_INCREMENT = 2;
+ALTER TABLE wallet_digital.account_balances AUTO_INCREMENT = 2;
+ALTER TABLE wallet_digital.transactions AUTO_INCREMENT = 1;
+ALTER TABLE wallet_digital.ledger_entries AUTO_INCREMENT = 1;
+
+-- 6. Volver a habilitar la verificación de claves foráneas
+SET FOREIGN_KEY_CHECKS = 1;
+
+SELECT '✅ Limpieza de datos transaccionales completada. El sistema está listo para pruebas.' AS Status;]]></string>
+		</script>
+		<script name="SQL_Editor_001" id="44446927-e2a0-421d-8c0f-f0e95f8fa525" language="SQL" >
+			<string><![CDATA[-- Usar la base de datos correcta
+USE wallet_digital;
+
+-- 1. Deshabilitar temporalmente la verificación de claves foráneas
+-- Esto es necesario para TRUNCAR tablas que tienen dependencias mutuas.
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- 2. Eliminar todos los registros transaccionales (El orden es importante)
+TRUNCATE TABLE wallet_digital.transactions;
+TRUNCATE TABLE wallet_digital.account_balances;
+TRUNCATE TABLE wallet_digital.accounts;
+
+-- 3. Si tienes estas tablas de auditoría, límpialas también
+-- (Basado en el esquema que proporcionaste anteriormente)
+-- TRUNCATE TABLE wallet_digital.lock_audit;
+-- TRUNCATE TABLE wallet_digital.transaction_failures;
+-- TRUNCATE TABLE wallet_digital.users; -- *Opcional*: si no quieres re-crear usuarios, omite esta línea.
+
+-- 4. Restablecer los contadores de auto-incremento (para que los IDs empiecen de nuevo en 1)
+ALTER TABLE wallet_digital.accounts AUTO_INCREMENT = 1;
+ALTER TABLE wallet_digital.account_balances AUTO_INCREMENT = 1;
+ALTER TABLE wallet_digital.transactions AUTO_INCREMENT = 1;
+
+-- 5. Volver a habilitar la verificación de claves foráneas
+SET FOREIGN_KEY_CHECKS = 1;
+
+SELECT '✅ Base de datos completamente limpia. Lista para iniciar pruebas desde cero.' AS Status;]]></string>
+		</script>
+		<script name="SQL_Editor_002" id="85a1ce2a-8aca-498c-a3ad-72b59c218a72" language="SQL" >
+			<string><![CDATA[DELIMITER //
+DROP PROCEDURE IF EXISTS `deposito`
+CREATE DEFINER=`root`@`localhost` PROCEDURE `deposito`(
+    IN p_account_id BIGINT,
+    IN p_amount DECIMAL(19, 4),
+    IN p_description VARCHAR(500),
+    IN p_idempotency_key VARCHAR(255),
+    OUT p_transaction_id BIGINT,
+    OUT p_transaction_uuid CHAR(36),
+    OUT p_success BOOLEAN,
+    OUT p_error VARCHAR(500)
+)
+proc_label: BEGIN
+    DECLARE v_current_balance DECIMAL(19, 4);
+    DECLARE v_new_balance DECIMAL(19, 4);
+    DECLARE v_current_version BIGINT;
+    DECLARE v_rows_affected INT;
+    DECLARE v_retry_count INT DEFAULT 0;
+    DECLARE v_max_retries INT DEFAULT 7;
+
+    SET p_success = FALSE;
+    SET p_error = NULL;
+
+    -- Validaciones
+    IF p_amount <= 0 THEN
+        SET p_error = 'Monto inválido';
+        LEAVE proc_label;
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM accounts WHERE id = p_account_id AND status = 'active') THEN
+        SET p_error = 'Cuenta no existe o inactiva';
+        LEAVE proc_label;
+    END IF;
+
+    -- Idempotencia: si ya existe, devolver éxito sin duplicar
+    IF p_idempotency_key IS NOT NULL THEN
+        SELECT id, transaction_uuid
+          INTO p_transaction_id, p_transaction_uuid
+        FROM transactions
+        WHERE idempotency_key = p_idempotency_key
+          AND status = 'completed'
+        LIMIT 1;
+
+        IF p_transaction_id IS NOT NULL THEN
+            SET p_success = TRUE;
+            LEAVE proc_label;
+        END IF;
+    END IF;
+
+    retry_loop: WHILE v_retry_count < v_max_retries DO
+        START TRANSACTION;
+
+        -- Bloqueo y lectura de balance
+        SELECT available_balance, version
+          INTO v_current_balance, v_current_version
+        FROM account_balances
+        WHERE account_id = p_account_id
+        FOR UPDATE;
+
+        SET v_new_balance = v_current_balance + p_amount;
+
+        -- Crear transacción con idempotency_key ATÓMICO
+        SET p_transaction_uuid = UUID();
+        INSERT INTO transactions (
+            transaction_uuid,
+            transaction_type,
+            status,
+            debit,
+            account_id,
+            currency_code,
+            description,
+            idempotency_key,
+            created_by
+        ) VALUES (
+            p_transaction_uuid,
+            'deposito',
+            'completed',
+            p_amount,
+            p_account_id,
+            'COP',
+            p_description,
+            p_idempotency_key,
+            NULL
+        );
+
+        SET p_transaction_id = LAST_INSERT_ID();
+
+        -- Actualizar balance (optimista por versión)
+        UPDATE account_balances
+        SET available_balance = v_new_balance,
+            version = v_current_version + 1
+        WHERE account_id = p_account_id
+          AND version = v_current_version;
+
+        SET v_rows_affected = ROW_COUNT();
+
+        IF v_rows_affected = 0 THEN
+            -- conflicto de concurrencia
+            ROLLBACK;
+            SET v_retry_count = v_retry_count + 1;
+            DO SLEEP(0.02 * POW(2, v_retry_count));
+            ITERATE retry_loop;
+        END IF;
+
+        COMMIT;
+        SET p_success = TRUE;
+        LEAVE retry_loop;
+    END WHILE;
+
+    IF p_success = FALSE THEN
+        SET p_error = 'Conflicto de concurrencia (depósito) — reintentos agotados';
+    END IF;
+END
+DELIMITER ;
+]]></string>
+		</script>
+		<script name="SQL_Editor_003" id="d8cda96f-cfb3-4762-ad83-4e43b0aa4a8a" language="SQL" >
+			<string><![CDATA[-- ══════════════════════════════════════════════════════════════════
+-- SISTEMA DE AUDITORÍA INMUTABLE - wallet_digital
+-- ══════════════════════════════════════════════════════════════════
+-- 
+-- CARACTERÍSTICAS:
+-- 1. Tabla inmutable (no se puede UPDATE/DELETE)
+-- 2. Triggers automáticos en todas las operaciones
+-- 3. Captura ANTES y DESPUÉS de cada cambio
+-- 4. Registro de usuario, IP, timestamp
+-- 5. Trazabilidad completa de transacciones
+--
+-- ══════════════════════════════════════════════════════════════════
+
+USE wallet_digital;
+
+-- ══════════════════════════════════════════════════════════════════
+-- TABLA: audit_log
+-- Registro inmutable de todas las operaciones
+-- ══════════════════════════════════════════════════════════════════
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    -- Identificación
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    audit_uuid CHAR(36) NOT NULL UNIQUE DEFAULT (UUID()),
+    
+    -- ¿Qué se modificó?
+    table_name VARCHAR(64) NOT NULL,
+    operation VARCHAR(10) NOT NULL, -- INSERT, UPDATE, DELETE
+    record_id BIGINT NOT NULL, -- ID del registro afectado
+    
+    -- ¿Cuándo?
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    
+    -- ¿Quién?
+    user_id BIGINT, -- Usuario que hizo la operación
+    user_ip VARCHAR(45), -- IP del usuario
+    session_id VARCHAR(100), -- ID de sesión
+    
+    -- ¿Qué cambió?
+    old_values JSON, -- Valores ANTES del cambio
+    new_values JSON, -- Valores DESPUÉS del cambio
+    changed_fields JSON, -- Lista de campos que cambiaron
+    
+    -- Contexto adicional
+    transaction_id BIGINT, -- ID de transacción relacionada
+    description TEXT, -- Descripción opcional
+    metadata JSON, -- Datos adicionales
+    
+    -- Índices para búsquedas rápidas
+    INDEX idx_table_operation (table_name, operation),
+    INDEX idx_record_id (table_name, record_id),
+    INDEX idx_created_at (created_at),
+    INDEX idx_user_id (user_id),
+    INDEX idx_transaction_id (transaction_id),
+    
+    -- Constraint para operaciones válidas
+    CHECK (operation IN ('INSERT', 'UPDATE', 'DELETE'))
+    
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ══════════════════════════════════════════════════════════════════
+-- HACER LA TABLA INMUTABLE
+-- ══════════════════════════════════════════════════════════════════
+
+DELIMITER //
+
+-- Prevenir UPDATE en audit_log
+CREATE TRIGGER prevent_audit_update
+BEFORE UPDATE ON audit_log
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'No se permite modificar registros de auditoría';
+END//
+
+-- Prevenir DELETE en audit_log
+CREATE TRIGGER prevent_audit_delete
+BEFORE DELETE ON audit_log
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'No se permite eliminar registros de auditoría';
+END//
+
+DELIMITER ;
+
+-- ══════════════════════════════════════════════════════════════════
+-- TRIGGERS AUTOMÁTICOS PARA ACCOUNTS
+-- ══════════════════════════════════════════════════════════════════
+
+DELIMITER //
+
+-- Auditar INSERT en accounts
+CREATE TRIGGER audit_accounts_insert
+AFTER INSERT ON accounts
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        table_name,
+        operation,
+        record_id,
+        new_values,
+        user_id
+    ) VALUES (
+        'accounts',
+        'INSERT',
+        NEW.id,
+        JSON_OBJECT(
+            'id', NEW.id,
+            'user_id', NEW.user_id,
+            'account_number', NEW.account_number,
+            'currency_code', NEW.currency_code,
+            'status', NEW.status,
+            'created_at', NEW.created_at
+        ),
+        NEW.user_id
+    );
+END//
+
+-- Auditar UPDATE en accounts
+CREATE TRIGGER audit_accounts_update
+AFTER UPDATE ON accounts
+FOR EACH ROW
+BEGIN
+    DECLARE changed JSON;
+    
+    -- Detectar campos que cambiaron
+    SET changed = JSON_ARRAY();
+    
+    IF OLD.status != NEW.status THEN
+        SET changed = JSON_ARRAY_APPEND(changed, '$', 'status');
+    END IF;
+    
+    IF OLD.currency_code != NEW.currency_code THEN
+        SET changed = JSON_ARRAY_APPEND(changed, '$', 'currency_code');
+    END IF;
+    
+    INSERT INTO audit_log (
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        changed_fields,
+        user_id
+    ) VALUES (
+        'accounts',
+        'UPDATE',
+        NEW.id,
+        JSON_OBJECT(
+            'status', OLD.status,
+            'currency_code', OLD.currency_code,
+            'updated_at', OLD.updated_at
+        ),
+        JSON_OBJECT(
+            'status', NEW.status,
+            'currency_code', NEW.currency_code,
+            'updated_at', NEW.updated_at
+        ),
+        changed,
+        NEW.user_id
+    );
+END//
+
+-- Auditar DELETE en accounts
+CREATE TRIGGER audit_accounts_delete
+AFTER DELETE ON accounts
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        user_id
+    ) VALUES (
+        'accounts',
+        'DELETE',
+        OLD.id,
+        JSON_OBJECT(
+            'id', OLD.id,
+            'user_id', OLD.user_id,
+            'account_number', OLD.account_number,
+            'status', OLD.status
+        ),
+        OLD.user_id
+    );
+END//
+
+-- ══════════════════════════════════════════════════════════════════
+-- TRIGGERS AUTOMÁTICOS PARA ACCOUNT_BALANCES
+-- ══════════════════════════════════════════════════════════════════
+
+-- Auditar UPDATE en account_balances (los más importantes)
+CREATE TRIGGER audit_balances_update
+AFTER UPDATE ON account_balances
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        changed_fields,
+        description
+    ) VALUES (
+        'account_balances',
+        'UPDATE',
+        NEW.account_id,
+        JSON_OBJECT(
+            'available_balance', OLD.available_balance,
+            'version', OLD.version,
+            'last_transaction_at', OLD.last_transaction_at
+        ),
+        JSON_OBJECT(
+            'available_balance', NEW.available_balance,
+            'version', NEW.version,
+            'last_transaction_at', NEW.last_transaction_at
+        ),
+        JSON_ARRAY('available_balance'),
+        CONCAT(
+            'Balance cambió de $', OLD.available_balance, 
+            ' a $', NEW.available_balance,
+            ' (', (NEW.available_balance - OLD.available_balance), ')'
+        )
+    );
+END//
+
+-- ══════════════════════════════════════════════════════════════════
+-- TRIGGERS AUTOMÁTICOS PARA TRANSACTIONS
+-- ══════════════════════════════════════════════════════════════════
+
+-- Auditar INSERT en transactions
+CREATE TRIGGER audit_transactions_insert
+AFTER INSERT ON transactions
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        table_name,
+        operation,
+        record_id,
+        new_values,
+        transaction_id,
+        user_id,
+        description
+    ) VALUES (
+        'transactions',
+        'INSERT',
+        NEW.id,
+        JSON_OBJECT(
+            'id', NEW.id,
+            'transaction_uuid', NEW.transaction_uuid,
+            'transaction_type', NEW.transaction_type,
+            'status', NEW.status,
+            'debit', NEW.debit,
+            'credit', NEW.credit,
+            'account_id', NEW.account_id,
+            'description', NEW.description,
+            'idempotency_key', NEW.idempotency_key
+        ),
+        NEW.id,
+        NEW.created_by,
+        CONCAT(
+            NEW.transaction_type, 
+            ' por $', COALESCE(NEW.debit, NEW.credit),
+            ' en cuenta ', NEW.account_id
+        )
+    );
+END//
+
+-- Auditar UPDATE en transactions (cambios de estado principalmente)
+CREATE TRIGGER audit_transactions_update
+AFTER UPDATE ON transactions
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        changed_fields,
+        transaction_id
+    ) VALUES (
+        'transactions',
+        'UPDATE',
+        NEW.id,
+        JSON_OBJECT(
+            'status', OLD.status
+        ),
+        JSON_OBJECT(
+            'status', NEW.status
+        ),
+        JSON_ARRAY('status'),
+        NEW.id
+    );
+END//
+
+DELIMITER ;
+
+-- ══════════════════════════════════════════════════════════════════
+-- STORED PROCEDURE: Consultar auditoría
+-- ══════════════════════════════════════════════════════════════════
+
+DELIMITER //
+
+CREATE PROCEDURE obtener_auditoria(
+    IN p_table_name VARCHAR(64),
+    IN p_record_id BIGINT,
+    IN p_limit INT
+)
+BEGIN
+    IF p_limit IS NULL OR p_limit <= 0 THEN
+        SET p_limit = 100;
+    END IF;
+    
+    SELECT 
+        id,
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        created_at,
+        user_id,
+        old_values,
+        new_values,
+        changed_fields,
+        description
+    FROM audit_log
+    WHERE (p_table_name IS NULL OR table_name = p_table_name)
+      AND (p_record_id IS NULL OR record_id = p_record_id)
+    ORDER BY created_at DESC
+    LIMIT p_limit;
+END//
+
+-- ══════════════════════════════════════════════════════════════════
+-- STORED PROCEDURE: Auditoría de una cuenta específica
+-- ══════════════════════════════════════════════════════════════════
+
+CREATE PROCEDURE obtener_auditoria_cuenta(
+    IN p_account_id BIGINT,
+    IN p_limit INT
+)
+BEGIN
+    IF p_limit IS NULL OR p_limit <= 0 THEN
+        SET p_limit = 100;
+    END IF;
+    
+    -- Obtener auditoría de la cuenta y sus balances
+    SELECT 
+        al.id,
+        al.audit_uuid,
+        al.table_name,
+        al.operation,
+        al.created_at,
+        al.description,
+        al.old_values,
+        al.new_values,
+        al.transaction_id
+    FROM audit_log al
+    WHERE (al.table_name = 'accounts' AND al.record_id = p_account_id)
+       OR (al.table_name = 'account_balances' AND al.record_id = p_account_id)
+       OR (al.table_name = 'transactions' AND JSON_EXTRACT(al.new_values, '$.account_id') = p_account_id)
+    ORDER BY al.created_at DESC
+    LIMIT p_limit;
+END//
+
+-- ══════════════════════════════════════════════════════════════════
+-- STORED PROCEDURE: Auditoría de transacciones por período
+-- ══════════════════════════════════════════════════════════════════
+
+CREATE PROCEDURE obtener_auditoria_periodo(
+    IN p_fecha_desde DATETIME,
+    IN p_fecha_hasta DATETIME,
+    IN p_operation VARCHAR(10),
+    IN p_limit INT
+)
+BEGIN
+    IF p_limit IS NULL OR p_limit <= 0 THEN
+        SET p_limit = 1000;
+    END IF;
+    
+    SELECT 
+        id,
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        created_at,
+        description,
+        user_id,
+        transaction_id
+    FROM audit_log
+    WHERE created_at BETWEEN p_fecha_desde AND p_fecha_hasta
+      AND (p_operation IS NULL OR operation = p_operation)
+    ORDER BY created_at DESC
+    LIMIT p_limit;
+END//
+
+-- ══════════════════════════════════════════════════════════════════
+-- STORED PROCEDURE: Estadísticas de auditoría
+-- ══════════════════════════════════════════════════════════════════
+
+CREATE PROCEDURE estadisticas_auditoria(
+    IN p_fecha_desde DATETIME,
+    IN p_fecha_hasta DATETIME
+)
+BEGIN
+    SELECT 
+        table_name,
+        operation,
+        COUNT(*) as total_operaciones,
+        MIN(created_at) as primera_operacion,
+        MAX(created_at) as ultima_operacion
+    FROM audit_log
+    WHERE (p_fecha_desde IS NULL OR created_at >= p_fecha_desde)
+      AND (p_fecha_hasta IS NULL OR created_at <= p_fecha_hasta)
+    GROUP BY table_name, operation
+    ORDER BY table_name, operation;
+END//
+
+DELIMITER ;
+
+-- ══════════════════════════════════════════════════════════════════
+-- VISTA: Resumen de auditoría de balances
+-- ══════════════════════════════════════════════════════════════════
+
+CREATE OR REPLACE VIEW v_auditoria_balances AS
+SELECT 
+    al.id,
+    al.created_at,
+    al.record_id as account_id,
+    a.account_number,
+    JSON_EXTRACT(al.old_values, '$.available_balance') as balance_anterior,
+    JSON_EXTRACT(al.new_values, '$.available_balance') as balance_nuevo,
+    (JSON_EXTRACT(al.new_values, '$.available_balance') - 
+     JSON_EXTRACT(al.old_values, '$.available_balance')) as cambio,
+    al.transaction_id,
+    al.description
+FROM audit_log al
+LEFT JOIN accounts a ON al.record_id = a.id
+WHERE al.table_name = 'account_balances'
+  AND al.operation = 'UPDATE'
+ORDER BY al.created_at DESC;
+
+-- ══════════════════════════════════════════════════════════════════
+-- ÍNDICES ADICIONALES PARA PERFORMANCE
+-- ══════════════════════════════════════════════════════════════════
+
+-- Índice compuesto para búsquedas por tabla y fecha
+CREATE INDEX idx_table_created ON audit_log(table_name, created_at DESC);
+
+-- Índice para búsquedas por UUID
+CREATE INDEX idx_audit_uuid ON audit_log(audit_uuid);
+
+-- ══════════════════════════════════════════════════════════════════
+-- COMENTARIOS EN TABLAS
+-- ══════════════════════════════════════════════════════════════════
+
+ALTER TABLE audit_log COMMENT = 'Registro inmutable de auditoría. NO se puede UPDATE ni DELETE.';
+
+-- ══════════════════════════════════════════════════════════════════
+-- VERIFICACIÓN
+-- ══════════════════════════════════════════════════════════════════
+
+SELECT 'Tabla audit_log creada exitosamente' as mensaje;
+SELECT COUNT(*) as total_triggers FROM information_schema.TRIGGERS 
+WHERE TRIGGER_SCHEMA = 'wallet_digital' 
+  AND (TRIGGER_NAME LIKE 'audit_%' OR TRIGGER_NAME LIKE 'prevent_%');
+
+-- ══════════════════════════════════════════════════════════════════
+-- FIN DEL SCRIPT
+-- ══════════════════════════════════════════════════════════════════]]></string>
+		</script>
+		<script name="SQL_Editor_004" id="de1876d9-3a92-4a53-8c84-1967ee4e326d" language="SQL" >
+			<string><![CDATA[-- ══════════════════════════════════════════════════════════════════
+-- SISTEMA DE AUDITORÍA - MariaDB (Versión Simplificada)
+-- Probado y funcional
+-- ══════════════════════════════════════════════════════════════════
+
+USE wallet_digital;
+
+-- ══════════════════════════════════════════════════════════════════
+-- PASO 1: CREAR TABLA audit_log
+-- ══════════════════════════════════════════════════════════════════
+
+DROP TABLE IF EXISTS audit_log;
+
+CREATE TABLE audit_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    audit_uuid CHAR(36) NOT NULL,
+    table_name VARCHAR(64) NOT NULL,
+    operation VARCHAR(10) NOT NULL,
+    record_id BIGINT NOT NULL,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    user_id BIGINT,
+    user_ip VARCHAR(45),
+    session_id VARCHAR(100),
+    old_values TEXT,
+    new_values TEXT,
+    changed_fields TEXT,
+    transaction_id BIGINT,
+    description TEXT,
+    metadata TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Indices
+CREATE INDEX idx_table_operation ON audit_log(table_name, operation);
+CREATE INDEX idx_record_id ON audit_log(table_name, record_id);
+CREATE INDEX idx_created_at ON audit_log(created_at);
+CREATE INDEX idx_user_id ON audit_log(user_id);
+CREATE INDEX idx_transaction_id ON audit_log(transaction_id);
+CREATE INDEX idx_audit_uuid ON audit_log(audit_uuid);
+
+-- ══════════════════════════════════════════════════════════════════
+-- PASO 2: TRIGGERS DE PROTECCIÓN (Inmutabilidad)
+-- ══════════════════════════════════════════════════════════════════
+
+DELIMITER $$
+
+DROP TRIGGER IF EXISTS prevent_audit_update$$
+CREATE TRIGGER prevent_audit_update
+BEFORE UPDATE ON audit_log
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'No se permite modificar registros de auditoria';
+END$$
+
+DROP TRIGGER IF EXISTS prevent_audit_delete$$
+CREATE TRIGGER prevent_audit_delete
+BEFORE DELETE ON audit_log
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'No se permite eliminar registros de auditoria';
+END$$
+
+DELIMITER ;
+
+-- ══════════════════════════════════════════════════════════════════
+-- PASO 3: TRIGGERS DE AUDITORÍA PARA ACCOUNTS
+-- ══════════════════════════════════════════════════════════════════
+
+DELIMITER $$
+
+DROP TRIGGER IF EXISTS audit_accounts_insert$$
+CREATE TRIGGER audit_accounts_insert
+AFTER INSERT ON accounts
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        new_values,
+        user_id
+    ) VALUES (
+        UUID(),
+        'accounts',
+        'INSERT',
+        NEW.id,
+        CONCAT('{"id":', NEW.id, 
+               ',"user_id":', NEW.user_id,
+               ',"account_number":"', NEW.account_number, '"}'),
+        NEW.user_id
+    );
+END$$
+
+DROP TRIGGER IF EXISTS audit_accounts_update$$
+CREATE TRIGGER audit_accounts_update
+AFTER UPDATE ON accounts
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        user_id
+    ) VALUES (
+        UUID(),
+        'accounts',
+        'UPDATE',
+        NEW.id,
+        CONCAT('{"status":"', OLD.status, '"}'),
+        CONCAT('{"status":"', NEW.status, '"}'),
+        NEW.user_id
+    );
+END$$
+
+DROP TRIGGER IF EXISTS audit_accounts_delete$$
+CREATE TRIGGER audit_accounts_delete
+AFTER DELETE ON accounts
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        user_id
+    ) VALUES (
+        UUID(),
+        'accounts',
+        'DELETE',
+        OLD.id,
+        CONCAT('{"id":', OLD.id, ',"account_number":"', OLD.account_number, '"}'),
+        OLD.user_id
+    );
+END$$
+
+DELIMITER ;
+
+-- ══════════════════════════════════════════════════════════════════
+-- PASO 4: TRIGGERS DE AUDITORÍA PARA ACCOUNT_BALANCES
+-- ══════════════════════════════════════════════════════════════════
+
+DELIMITER $$
+
+DROP TRIGGER IF EXISTS audit_balances_update$$
+CREATE TRIGGER audit_balances_update
+AFTER UPDATE ON account_balances
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        description
+    ) VALUES (
+        UUID(),
+        'account_balances',
+        'UPDATE',
+        NEW.account_id,
+        CONCAT('{"balance":', OLD.available_balance, ',"version":', OLD.version, '}'),
+        CONCAT('{"balance":', NEW.available_balance, ',"version":', NEW.version, '}'),
+        CONCAT('Balance cambio de ', OLD.available_balance, ' a ', NEW.available_balance)
+    );
+END$$
+
+DELIMITER ;
+
+-- ══════════════════════════════════════════════════════════════════
+-- PASO 5: TRIGGERS DE AUDITORÍA PARA TRANSACTIONS
+-- ══════════════════════════════════════════════════════════════════
+
+DELIMITER $$
+
+DROP TRIGGER IF EXISTS audit_transactions_insert$$
+CREATE TRIGGER audit_transactions_insert
+AFTER INSERT ON transactions
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        new_values,
+        transaction_id,
+        user_id,
+        description
+    ) VALUES (
+        UUID(),
+        'transactions',
+        'INSERT',
+        NEW.id,
+        CONCAT('{"id":', NEW.id, 
+               ',"type":"', NEW.transaction_type,
+               '","account_id":', NEW.account_id, '}'),
+        NEW.id,
+        NEW.created_by,
+        CONCAT(NEW.transaction_type, ' en cuenta ', NEW.account_id)
+    );
+END$$
+
+DROP TRIGGER IF EXISTS audit_transactions_update$$
+CREATE TRIGGER audit_transactions_update
+AFTER UPDATE ON transactions
+FOR EACH ROW
+BEGIN
+    INSERT INTO audit_log (
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        old_values,
+        new_values,
+        transaction_id
+    ) VALUES (
+        UUID(),
+        'transactions',
+        'UPDATE',
+        NEW.id,
+        CONCAT('{"status":"', OLD.status, '"}'),
+        CONCAT('{"status":"', NEW.status, '"}'),
+        NEW.id
+    );
+END$$
+
+DELIMITER ;
+
+-- ══════════════════════════════════════════════════════════════════
+-- PASO 6: STORED PROCEDURES
+-- ══════════════════════════════════════════════════════════════════
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS obtener_auditoria$$
+CREATE PROCEDURE obtener_auditoria(
+    IN p_table_name VARCHAR(64),
+    IN p_record_id BIGINT,
+    IN p_limit INT
+)
+BEGIN
+    IF p_limit IS NULL OR p_limit <= 0 THEN
+        SET p_limit = 100;
+    END IF;
+    
+    SELECT 
+        id,
+        audit_uuid,
+        table_name,
+        operation,
+        record_id,
+        created_at,
+        user_id,
+        old_values,
+        new_values,
+        description
+    FROM audit_log
+    WHERE (p_table_name IS NULL OR table_name = p_table_name)
+      AND (p_record_id IS NULL OR record_id = p_record_id)
+    ORDER BY created_at DESC
+    LIMIT p_limit;
+END$$
+
+DROP PROCEDURE IF EXISTS obtener_auditoria_cuenta$$
+CREATE PROCEDURE obtener_auditoria_cuenta(
+    IN p_account_id BIGINT,
+    IN p_limit INT
+)
+BEGIN
+    IF p_limit IS NULL OR p_limit <= 0 THEN
+        SET p_limit = 100;
+    END IF;
+    
+    SELECT 
+        id,
+        audit_uuid,
+        table_name,
+        operation,
+        created_at,
+        description,
+        old_values,
+        new_values,
+        transaction_id
+    FROM audit_log
+    WHERE (table_name = 'accounts' AND record_id = p_account_id)
+       OR (table_name = 'account_balances' AND record_id = p_account_id)
+       OR (table_name = 'transactions' AND new_values LIKE CONCAT('%"account_id":', p_account_id, '%'))
+    ORDER BY created_at DESC
+    LIMIT p_limit;
+END$$
+
+DROP PROCEDURE IF EXISTS estadisticas_auditoria$$
+CREATE PROCEDURE estadisticas_auditoria()
+BEGIN
+    SELECT 
+        table_name,
+        operation,
+        COUNT(*) as total_operaciones,
+        MIN(created_at) as primera_operacion,
+        MAX(created_at) as ultima_operacion
+    FROM audit_log
+    GROUP BY table_name, operation
+    ORDER BY table_name, operation;
+END$$
+
+DELIMITER ;
+
+-- ══════════════════════════════════════════════════════════════════
+-- PASO 7: VISTA
+-- ══════════════════════════════════════════════════════════════════
+
+DROP VIEW IF EXISTS v_auditoria_balances;
+
+CREATE VIEW v_auditoria_balances AS
+SELECT 
+    al.id,
+    al.created_at,
+    al.record_id as account_id,
+    a.account_number,
+    al.old_values as balance_anterior,
+    al.new_values as balance_nuevo,
+    al.transaction_id,
+    al.description
+FROM audit_log al
+LEFT JOIN accounts a ON al.record_id = a.id
+WHERE al.table_name = 'account_balances'
+  AND al.operation = 'UPDATE'
+ORDER BY al.created_at DESC;
+
+-- ══════════════════════════════════════════════════════════════════
+-- VERIFICACIÓN
+-- ══════════════════════════════════════════════════════════════════
+
+SELECT 'Sistema de auditoria instalado correctamente' as mensaje;
+
+SELECT 
+    TRIGGER_NAME,
+    EVENT_MANIPULATION,
+    EVENT_OBJECT_TABLE
+FROM information_schema.TRIGGERS 
+WHERE TRIGGER_SCHEMA = 'wallet_digital'
+  AND TRIGGER_NAME LIKE '%audit%'
+ORDER BY EVENT_OBJECT_TABLE;
+
+-- ══════════════════════════════════════════════════════════════════
+-- FIN
+-- ══════════════════════════════════════════════════════════════════]]></string>
+		</script>
+	</layout>
+</project>

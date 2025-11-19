@@ -1,0 +1,104 @@
+# ═══════════════════════════════════════════════════════════════
+# .gitignore - Billetera Digital
+# Archivos que NO deben subirse a Git
+# ═══════════════════════════════════════════════════════════════
+
+# ─────────────────────────────────────────────────────────────
+# ARCHIVOS SENSIBLES (Seguridad)
+# ─────────────────────────────────────────────────────────────
+.env                           # Credenciales de base de datos
+*.key                          # Llaves privadas
+*.pem                          # Certificados
+secrets.txt                    # Cualquier archivo de secretos
+config_local.py                # Configuraciones locales
+
+# ─────────────────────────────────────────────────────────────
+# PYTHON
+# ─────────────────────────────────────────────────────────────
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+env/
+wallet_env/
+.wallet_env/
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# Poetry
+poetry.lock
+
+# ─────────────────────────────────────────────────────────────
+# BASES DE DATOS
+# ─────────────────────────────────────────────────────────────
+*.db                           # SQLite
+*.sqlite                       # SQLite
+*.sql.backup                   # Backups de SQL
+dump.sql                       # Dumps de base de datos
+*.log                          # Logs de MySQL
+*.sql
+# ─────────────────────────────────────────────────────────────
+# BACKUPS Y TEMPORALES
+# ─────────────────────────────────────────────────────────────
+*.bak
+*.swp
+*.tmp
+*~
+.DS_Store                      # macOS
+Thumbs.db                      # Windows
+
+# ─────────────────────────────────────────────────────────────
+# LOGS Y DEBUGGING
+# ─────────────────────────────────────────────────────────────
+*.log
+logs/
+*.out
+
+# ─────────────────────────────────────────────────────────────
+# TESTING
+# ─────────────────────────────────────────────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# ─────────────────────────────────────────────────────────────
+# DOCUMENTACIÓN GENERADA
+# ─────────────────────────────────────────────────────────────
+build/
+dist/
+*.egg-info/
+docs/_build/
+
+# ─────────────────────────────────────────────────────────────
+# ARCHIVOS DE SISTEMA
+# ─────────────────────────────────────────────────────────────
+.DS_Store                      # macOS
+Thumbs.db                      # Windows
+desktop.ini                    # Windows
+
+# ─────────────────────────────────────────────────────────────
+# ✅ ARCHIVOS QUE SÍ DEBEN INCLUIRSE
+# ─────────────────────────────────────────────────────────────
+# .env.example                  ← SÍ incluir (es plantilla)
+# requirements.txt              ← SÍ incluir
+# README.md                     ← SÍ incluir
+# schema_exported2.sql          ← SÍ incluir (estructura)
+# procedures3.sql               ← SÍ incluir (código SQL)
